@@ -1,0 +1,39 @@
+<section class="dqm-sec">
+  {% with title="Is the case valid?", sub="At least 80% of plots and 80% of measured subplots must be valid. If either is below, the delivery is not accepted and nothing is paid." %}{% include "_section_head.html" %}{% endwith %}
+  {% with cards=caseCards %}{% include "_case_cards.html" %}{% endwith %}
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  {% with title="How accurate is it?", sub="Some plots are measured a second time by a DQ team. The pass rate is the share of those plots where both measurements agree. Plots checked on the wrong day are left out until the delay is explained." %}{% include "_section_head.html" %}{% endwith %}
+  <div class="dqm-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+    {% for m in accCards %}
+    <div class="dqm-card" style="gap:4px;padding:14px 16px">
+      <span style="font-size:14px">{{ m.label }}</span>
+      <span style="font-size:28px;line-height:1.15">{{ m.value }}</span>
+      <span style="font-size:13px;color:rgba(49,51,63,.6)">{{ m.sub }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  {% with title="What does that mean for payment?", sub="The pass rate decides how much of the retained 20% is paid out. The highlighted row shows where this delivery stands." %}{% include "_section_head.html" %}{% endwith %}
+  <div class="dqm-box">
+    <table class="dqm-table" style="min-width:640px">
+      <thead><tr><th>DQ pass rate</th><th>Quality level</th><th class="r">Payment factor</th><th>Additional consequence</th><th></th></tr></thead>
+      <tbody>
+        {% for l in levelRows %}
+        <tr style="background:{{ l.bg }};font-weight:{{ l.fw }}">
+          <td style="white-space:nowrap">{{ l.range }}</td><td>{{ l.level }}</td><td class="r">{{ l.factor }}</td>
+          <td style="font-weight:400">{{ l.cons }}</td><td style="white-space:nowrap;color:#7A5A00">{{ l.mark }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  {% with title="What to fix first", sub="Each card counts one type of problem. Click a card to open the page where you can find and fix them." %}{% include "_section_head.html" %}{% endwith %}
+</section>
+<div style="height:16px"></div>

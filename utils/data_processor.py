@@ -840,6 +840,8 @@ def read_json_to_sheets(json_data):
                         "vegetation_type_primary": row.get(f"vegetation_type_primary_{subplot_num}_{veg_num}"),
                         "vegetation_type_dbh": row.get(f"vegetation_type_dbh_{subplot_num}_{veg_num}"),
                         "tree_year_planted": row.get(f"tree_year_planted_{subplot_num}_{veg_num}"),
+                        "age_estimation": row.get(f"age_estimation_{subplot_num}_{veg_num}"),
+                        "living_fences_species": row.get(f"living_fences_species_{subplot_num}_{veg_num}"),
                         "woody_species": row.get(f"woody_species_{subplot_num}_{veg_num}"),
                         "non_woody_species": row.get(f"non_woody_species_{subplot_num}_{veg_num}"),
                         "bamboo_species": row.get(f"bamboo_species_{subplot_num}_{veg_num}"),
@@ -881,6 +883,8 @@ def read_json_to_sheets(json_data):
                         "vegetation_type_primary": row.get(f"vegetation_type_primary_{subplot_num}_{veg_num}"),
                         "vegetation_type_dbh": row.get(f"vegetation_type_dbh_{subplot_num}_{veg_num}"),
                         "tree_year_planted": row.get(f"tree_year_planted_{subplot_num}_{veg_num}"),
+                        "age_estimation": row.get(f"age_estimation_{subplot_num}_{veg_num}"),
+                        "living_fences_species": row.get(f"living_fences_species_{subplot_num}_{veg_num}"),
                         "woody_species": row.get(f"woody_species_{subplot_num}_{veg_num}"),
                         "non_woody_species": row.get(f"non_woody_species_{subplot_num}_{veg_num}"),
                         "bamboo_species": row.get(f"bamboo_species_{subplot_num}_{veg_num}"),
@@ -931,6 +935,8 @@ def read_json_to_sheets(json_data):
                         "tree_prune": row.get(f"tree_prune_{subplot_num}_{veg_num}_{mea_num}"),
                         # NOTE: API has typo "prune_heigth" instead of "prune_height"
                         "prune_height": row.get(f"prune_heigth_{subplot_num}_{veg_num}_{mea_num}"),
+                        "tree_coppiced": row.get(f"tree_coppiced_{subplot_num}_{veg_num}_{mea_num}"),
+                        "coppiced_height": row.get(f"coppiced_height_{subplot_num}_{veg_num}_{mea_num}"),
                         "nr_stems_bh": row.get(f"nr_stems_bh_{subplot_num}_{veg_num}_{mea_num}"),
                         "nr_stems_10cm": row.get(f"nr_stems_10cm_{subplot_num}_{veg_num}_{mea_num}"),
                         "tree_comments": row.get(f"tree_comments_{subplot_num}_{veg_num}_{mea_num}"),
@@ -940,7 +946,7 @@ def read_json_to_sheets(json_data):
     measurement_df = pd.DataFrame(measurement_records) if measurement_records else pd.DataFrame()
 
     if len(measurement_df) > 0:
-        for col in ["tree_height_m", "nr_stems_bh", "nr_stems_10cm", "prune_height"]:
+        for col in ["tree_height_m", "nr_stems_bh", "nr_stems_10cm", "prune_height", "coppiced_height"]:
             if col in measurement_df.columns:
                 measurement_df[col] = pd.to_numeric(measurement_df[col], errors="coerce")
 

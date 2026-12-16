@@ -18,6 +18,8 @@ scikit-learn>=1.3.0
 rapidfuzz>=3.0.0
 requests>=2.31.0
 numpy>=1.24.0
+sqlalchemy>=2.0      # review decisions (st.connection "sql")
+jinja2>=3.1          # page templates
 
 # Optional: AI-assisted species classification
 anthropic>=0.18.0

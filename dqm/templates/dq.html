@@ -1,0 +1,130 @@
+<div class="dqm-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+  {% for m in dqCards %}
+  <div class="dqm-card" style="gap:4px;padding:14px 16px">
+    <span style="font-size:14px">{{ m.label }}</span>
+    <span style="font-size:32px;line-height:1.1;color:{{ m.fg or '#31333F' }}">{{ m.value }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% if unmDQ %}
+<div style="height:36px"></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+  <span style="font-size:14px;color:rgba(49,51,63,.75)"><span style="font-weight:600;color:#5C4300">{{ unmDQ|length }} DQ plots could not be matched to a GT plot.</span> A DQ plot is compared with the GT plot it overlaps by more than 80%. These plots are not in the table below or in the pass rate. Hover a reason for details.</span>
+  <div class="dqm-box" style="background:#fff">
+    <table class="dqm-table dqm-t13" style="min-width:700px">
+      <thead><tr><th>Date</th><th>DQ enumerator</th><th>DQ plot key</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for u in unmDQ %}
+        <tr><td style="white-space:nowrap">{{ u.date }}</td><td>{{ u.e }}</td><td><span class="dqm-key" style="width:190px" tabindex="0">{{ u.kFull }}</span></td>
+          <td class="dqm-tip" style="cursor:help"><span class="dqm-chip" style="padding:2px 10px;background:rgba(255,193,7,.22);color:#7A5A00">{{ u.reason }}</span><span class="dqm-tt" style="left:0;right:auto">{{ u.why }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+<div style="height:36px"></div>
+<section class="dqm-sec" style="gap:12px">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">Which DQ-checked plots pass?</h3>
+    <span class="dqm-sub">Each row shows DQ / GT values and how far apart they are: green is within the limit in the column header, red is outside it. Height is for information only. Click a plot to see the species-by-species detail.</span>
+  </div>
+  <div style="padding:12px 16px;border-radius:8px;background:rgba(28,131,225,.08);color:#004280;font-size:14px;text-wrap:pretty;display:flex;flex-direction:column;gap:6px;line-height:1.35">
+    <span style="font-weight:600">A DQ-checked plot passes only when all five criteria pass:</span>
+    <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+      <li><span style="font-weight:600">Subplots matched:</span> at least 80% of the valid GT subplots have a DQ subplot in the same place (more than half overlapping, centres within 10 m). Only matched subplots are compared below.</li>
+      <li><span style="font-weight:600">Tree count:</span> both teams counted about the same number of trees (no more than 10% apart).</li>
+      <li><span style="font-weight:600">Species composition:</span> the DQ team found at least 80% of the species the GT team recorded, and both agree on the most common species.</li>
+      <li><span style="font-weight:600">Basal area:</span> the total trunk area (from the circumferences) is no more than 15% apart.</li>
+      <li><span style="font-weight:600">Species level:</span> species by species, at least 80% must agree, and every species with 10 or more GT trees must agree. Big species are compared on basal area (within 20% or 0.2 m²/ha), smaller ones on tree count (within 1 tree).</li>
+    </ul>
+    <span style="font-size:13px">The DQ check must also be done the day after GT. If not, the plot is flagged for timing and left out of the pass rate.</span>
+  </div>
+  {% if not dqRows %}
+  <div style="padding:16px;border:1px solid rgba(49,51,63,.12);border-radius:8px;color:rgba(49,51,63,.6);font-size:14px">No DQ-checked plots for these filters{% if not has_dq %} (no DQ data loaded){% endif %}.</div>
+  {% else %}
+  <div class="dqm-box" style="font-size:13px;--dqcols:28px 36px minmax(180px,1fr) 80px 120px 140px 150px 150px 130px 110px 120px 210px 210px"><div style="min-width:1640px">
+    <div style="display:grid;grid-template-columns:var(--dqcols);align-items:end;background:#FAFAFA;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">
+      <span></span><span style="padding:9px 6px;text-align:right">#</span><span style="padding:9px 8px">Enumerators DQ / GT</span><span style="padding:9px 8px">GT → DQ (1 day)</span><span style="padding:9px 8px">Subplots matched (≥ 80%)</span><span style="padding:9px 8px">Tree count (≤ 10%)</span><span style="padding:9px 8px">Species match (≥ 80%) +&nbsp; same dominant</span><span style="padding:9px 8px">Basal area m²/ha (≤ 15%)</span><span style="padding:9px 8px">Species level tree count and BA(≥ 80%)</span><span style="padding:9px 8px">Result</span><span style="padding:9px 8px">Height (monitoring)</span><span style="padding:9px 8px">DQ plot key</span><span style="padding:9px 8px">GT plot key</span>
+    </div>
+    {% for p in dqRows %}
+    <details class="dqm" style="border-bottom:1px solid rgba(49,51,63,.07)">
+      <summary style="display:grid;grid-template-columns:var(--dqcols);align-items:center">
+        <span style="padding-left:12px" class="dqm-chev"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>
+        <span style="padding:10px 6px;text-align:right;color:rgba(49,51,63,.6)">{{ p.num }}</span>
+        <span style="padding:10px 8px">{{ p.enums }}</span>
+        <span style="padding:10px 8px"><span style="padding:2px 6px;border-radius:4px;background:{{ p.daysSt.bg }};color:{{ p.daysSt.fg }}">{{ p.days }}</span></span>
+        <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.match.bg }};color:{{ p.match.fg }}">{{ p.match.t }}</span>
+        <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.tree.bg }};color:{{ p.tree.fg }}">{{ p.tree.t }}</span>
+        <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.sp.bg }};color:{{ p.sp.fg }}">{{ p.sp.t }}</span>
+        <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.ba.bg }};color:{{ p.ba.fg }}">{{ p.ba.t }}</span>
+        <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.spl.bg }};color:{{ p.spl.fg }}">{{ p.spl.t }}</span>
+        <span style="padding:10px 8px"><span class="dqm-chip" style="background:{{ p.res.bg }};color:{{ p.res.fg }}">{{ p.res.t }}</span></span>
+        <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.height.bg }};color:{{ p.height.fg }}">{{ p.height.t }}</span>
+        <span style="margin:4px 8px;padding:6px 4px"><span class="dqm-key" style="width:186px" tabindex="0">{{ p.dqK }}</span></span>
+        <span style="margin:4px 8px;padding:6px 4px"><span class="dqm-key" style="width:186px" tabindex="0">{{ p.gtK }}</span></span>
+      </summary>
+      <div style="padding:4px 16px 18px 64px;display:flex;flex-direction:column;gap:14px;max-width:1100px">
+        {% if p.timingNote %}<span style="color:#7A5A00;font-size:14px">{{ p.timingNote }}</span>{% endif %}
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:14px;font-weight:600">Unmatched subplots <span style="font-weight:400;color:rgba(49,51,63,.6)">· subplots with no counterpart in the other team, so not compared</span></span>
+          {% if not p.unmRows %}<span style="font-size:13px;color:rgba(49,51,63,.6)">All valid GT subplots were matched.</span>{% else %}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
+            {% for side in ['GT', 'DQ'] %}
+            {% set us = p.unmRows|selectattr('side', 'equalto', side)|list %}
+            {% if us %}
+            <div class="dqm-box" style="overflow:hidden">
+              <table class="dqm-table dqm-t13">
+                <thead><tr><th>{{ side }} subplot key</th><th>{{ side }} enumerator</th></tr></thead>
+                <tbody>{% for u in us %}<tr><td><span class="dqm-key" style="width:190px" tabindex="0">{{ u.kFull }}</span></td><td>{{ u.e }}</td></tr>{% endfor %}</tbody>
+              </table>
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:14px;font-weight:600">Species, basal area and tree count</span>
+          <div style="display:flex;gap:16px;font-size:13px;color:rgba(49,51,63,.7);flex-wrap:wrap"><span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:12px;border-radius:2px;background:rgba(28,131,225,.08)"></span>Judged on basal area: species with 10+ GT trees, within 20% or 0.2 m²/ha</span><span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:12px;border-radius:2px;background:rgba(255,193,7,.14)"></span>Judged on tree count: other species, within 1 tree</span></div>
+          <div class="dqm-box">
+            <table class="dqm-table dqm-t13 dqm-bt" style="min-width:1080px">
+              <thead><tr><th>Species</th><th>Recorded in</th><th>Dominant in</th><th>Judged on</th><th class="r bl">BA DQ m²/ha</th><th class="r">BA GT m²/ha</th><th class="r">BA deviation</th><th class="r bl">Trees DQ</th><th class="r">Trees GT</th><th class="r">Δ trees</th><th class="bl">Species result</th></tr></thead>
+              <tbody>
+                {% for x in p.bt %}
+                <tr>
+                  <td><span style="font-style:italic">{{ x.name }}</span></td>
+                  <td><span class="dqm-chip" style="padding:2px 10px;background:{{ x.recBg }};color:{{ x.recFg }}">{{ x.rec }}</span></td>
+                  <td>{% if x.dom %}<span class="dqm-chip" style="padding:2px 10px;background:{{ x.domBg }};color:{{ x.domFg }}">{{ x.dom }}</span>{% endif %}</td>
+                  <td style="font-weight:600;white-space:nowrap">{{ x.judged }}</td>
+                  <td class="r bl" style="background:{{ x.tb }}">{{ x.baD }}</td><td class="r" style="background:{{ x.tb }}">{{ x.baG }}</td><td class="r" style="background:{{ x.tb }}">{{ x.baDev }}</td>
+                  <td class="r bl" style="background:{{ x.tt }}">{{ x.tD }}</td><td class="r" style="background:{{ x.tt }}">{{ x.tG }}</td><td class="r" style="background:{{ x.tt }}">{{ x.dT }}</td>
+                  <td class="bl"><span class="dqm-chip" style="background:{{ x.bg }};color:{{ x.fg }}">{{ x.t }}</span></td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight:700;border-top:2px solid rgba(49,51,63,.2)">
+                  <td>Total</td><td></td><td></td><td></td>
+                  <td class="r bl">{{ p.btTot.baD }}</td><td class="r">{{ p.btTot.baG }}</td>
+                  <td class="r"><span style="padding:2px 8px;border-radius:10px;font-weight:700;background:{{ p.btTot.baBg }};color:{{ p.btTot.baFg }}">{{ p.btTot.baDev }}</span></td>
+                  <td class="r bl">{{ p.btTot.tD }}</td><td class="r">{{ p.btTot.tG }}</td>
+                  <td class="r"><span style="padding:2px 8px;border-radius:10px;font-weight:700;background:{{ p.btTot.tBg }};color:{{ p.btTot.tFg }}">{{ p.btTot.tDev }}</span></td>
+                  <td class="bl dqm-tip"><span class="dqm-chip" style="cursor:help;background:{{ p.btTot.c4bg }};color:{{ p.btTot.c4fg }}">{{ p.btTot.c4t }}</span><span class="dqm-tt">{{ p.btTot.c4tip }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+            {% for c in [p.cc1, p.cc2, p.bc1, p.bc2] %}
+            <div style="min-width:0;border-radius:12px;border:2px solid {{ c.fg }};background:{{ c.bg }};padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:13px;font-weight:600;color:#31333F;line-height:1.3">{{ c.q }}</span>
+              <span style="font-family:'Roboto Condensed',sans-serif;font-size:22px;font-weight:700;color:{{ c.fg }};line-height:1.1">{{ c.a }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </details>
+    {% endfor %}
+  </div></div>
+  {% endif %}
+</section>

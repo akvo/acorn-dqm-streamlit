@@ -1,0 +1,41 @@
+<div style="border:1px solid rgba(49,51,63,.12);border-radius:8px;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;min-width:820px">
+        <thead><tr style="background:#FAFAFA">
+          <th style="text-align:left;padding:9px 12px;font-weight:400;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">Page</th>
+          <th style="text-align:left;padding:9px 12px;font-weight:400;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">What it checks</th>
+          <th style="text-align:left;padding:9px 12px;font-weight:400;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">Script output</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-weight:600;vertical-align:top">Case result</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Case validity (≥ 80% plots and ≥ 80% measured subplots valid), DQ pass rate, quality level, payment factor, failed batches, DQ sampling.</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top;font-family:'Source Code Pro',monospace;font-size:12px">case_result</td></tr>
+          <tr><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-weight:600;vertical-align:top">Subplot &amp; plot validity</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Seven subplot rules (area 450–750 m², GPS ≤ 10 m, &gt; 4 vertices, protruding ≤ 1.55, within 40 m, overlap ≤ 50%, ≤ 10 unnamed "other" species). Plot valid at ≥ 80% of measured subplots and ≥ 6 valid.</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top;font-family:'Source Code Pro',monospace;font-size:12px">validity_subplots, validity_plots</td></tr>
+          <tr><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-weight:600;vertical-align:top">Vegetation checks</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">25 vegetation QC checks per enumerator (empty subplots, unclassified species, height, coppice, stems, circumference) plus plot parameters to confirm.</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top;font-family:'Source Code Pro',monospace;font-size:12px">QC_report_&lt;enumerator&gt;.pdf</td></tr>
+          <tr><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-weight:600;vertical-align:top">DQ vs GT results</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Subplot matching ≥ 80%, tree count ≤ 10%, species composition (≥ 80% found + dominant), basal area ≤ 15%, species level (4a/4b, ≥ 80%). Timing and height as flags.</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top;font-family:'Source Code Pro',monospace;font-size:12px">plot_results, species_level, plot_diagnostics</td></tr>
+          <tr><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-weight:600;vertical-align:top">Batches &amp; sampling</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">1 DQ check per 5 GT plots per enumerator; batch status from the DQ plot that closes it.</td><td style="padding:10px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top;font-family:'Source Code Pro',monospace;font-size:12px">dq_sampling, batches, batch_plots</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="height:28px"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h3 style="" class="dqm-h3">Survey fields behind each check</h3>
+      <span style="font-size:14px;color:rgba(49,51,63,.6)">SurveyCTO forms <span style="font-family:'Source Code Pro',monospace;font-size:12px">{{ gt_form }}</span> (GT) and <span style="font-family:'Source Code Pro',monospace;font-size:12px">{{ dq_form }}</span> (DQ). Keys follow its repeat groups: sub_plot → new_vegetation → vegetation_measurements.</span>
+      <div style="border:1px solid rgba(49,51,63,.12);border-radius:8px;overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:820px">
+          <thead><tr style="background:#FAFAFA">
+            <th style="text-align:left;padding:8px 12px;font-weight:400;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">Check</th>
+            <th style="text-align:left;padding:8px 12px;font-weight:400;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">Survey fields</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Subplot geometry, plot validity</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">gt_plot, gt_subplot (GPS trace with accuracy), measured_subplots (1–16)</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Unnamed "other" species</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">woody_species, non_woody_species, bamboo_species, banana_species, palm_species, living_fences_species = other; other_species, language_other_species</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Tree (counted in accuracy)</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">vegetation_type_height = yes_above_1.3, vegetation_type_woody ≠ nonwoody_coverage, vegetation_type_number</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">DBH and basal area</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">dbh_method, dbh_unit, nr_stems_bh, nr_stems_10cm, circumference_bh / circumference_10cm or diameter_bh / diameter_10cm</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Height and coppicing</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">height_method, tree_height_m, tree_coppiced, coppiced_height, tree_prune, prune_height, tree_year_planted, age_estimation</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Coverage and empty subplots</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">vegetation_type_youngtree = no_coverage, coverage_vegetation (25/50/75/100), subplot_comments, terrain_difficulties</td></tr>
+            <tr><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);vertical-align:top">Timing and plot link</td><td style="padding:8px 12px;border-bottom:1px solid rgba(49,51,63,.07);font-family:'Source Code Pro',monospace;font-size:12px">starttime (collection date), plot_id_acorn</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="height:28px"></div>
+    <div style="padding:12px 16px;border-radius:8px;background:rgba(255,193,7,.14);color:#5C4300;font-size:14px;line-height:1.6;text-wrap:pretty">One difference from the quality report script: plots checked on the wrong day are left out of the DQ pass rate here, while the script still counts them.</div>
+  

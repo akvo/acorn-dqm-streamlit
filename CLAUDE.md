@@ -4,6 +4,10 @@
 
 **ACORN-DQM-Streamlit** is a Streamlit-based web application for managing and validating ground truth (GT) data quality for tree/vegetation surveys under the ACORN carbon credit program. It supports 9 partner organizations across multiple countries. Each partner submits geospatial plot/subplot data and vegetation measurements via SurveyCTO forms. This app performs comprehensive data quality checks and generates reports.
 
+> **Revamp (branch feature/dqm-revamp):** the tool's content pages were replaced by `views/` (routed with
+> `st.navigation` in `app.py`) and the `dqm/` package (official quality report v2.3 checks, vegetation checks,
+> daily review of flagged trees). The `pages/` folder below no longer exists. See `docs/DQM_REVAMP.md`.
+
 ## Quick Start
 
 ```bash

@@ -1,0 +1,117 @@
+<section class="dqm-sec">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">Findings per enumerator</h3>
+    <span class="dqm-sub">How many issues each enumerator has per type of check, most issues first. Use it to see who needs follow-up and on what; the sections below list every flagged item.</span>
+  </div>
+  <div class="dqm-box">
+    <table class="dqm-table" style="font-size:13px;min-width:760px">
+      <thead><tr>
+        <th style="padding:8px 10px">Enumerator</th>
+        {% for c in qcCols %}<th style="text-align:center;padding:8px 8px;font-size:13px;white-space:nowrap">{{ c }}</th>{% endfor %}
+        <th class="r" style="padding:8px 10px">Total</th>
+      </tr></thead>
+      <tbody>
+        {% for r in qcMatrix %}
+        <tr>
+          <td style="padding:8px 10px;white-space:nowrap">{{ r.e }}</td>
+          {% for c in r.cells %}<td style="padding:8px 4px;text-align:center;background:{{ c.bg }};color:{{ c.fg }}">{{ c.v }}</td>{% endfor %}
+          <td class="r" style="padding:8px 10px;font-weight:600">{{ r.tot }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec" style="gap:12px">
+  <details class="dqm dqm-panel">
+    <summary class="dqm-panel-head">
+      <span class="dqm-chev" style="width:14px;font-size:15px;color:rgba(49,51,63,.6)"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>
+      <h3 class="dqm-h3" style="font-size:20px!important;flex:1">Measurement methods</h3>
+      <span class="dqm-count" style="background:rgba(255,193,7,.18);color:#7A5A00">{{ paramsFlag }}</span>
+    </summary>
+    <div class="dqm-panel-body" style="gap:10px">
+      <span style="display:block;color:rgba(49,51,63,.75);font-size:14px;text-wrap:pretty">Here we look for plots where the enumerator may have made a "setting" error: chosen diameter instead of circumference, inches instead of cm, or an "other" height method. Only those plots are listed, and the unlikely answers are highlighted in yellow.</span>
+      <div class="dqm-box" style="max-height:360px;overflow-y:auto">
+        <table class="dqm-table dqm-t13" style="min-width:760px">
+          <thead><tr><th class="r">#</th><th>Enumerator</th><th>DBH method</th><th>DBH unit</th><th>Height method</th><th>Plot key</th></tr></thead>
+          <tbody>
+            {% for r in params %}
+            <tr>
+              <td class="r" style="color:rgba(49,51,63,.6)">{{ r.num }}</td><td>{{ r.e }}</td>
+              <td style="background:{{ r.dbhBg }};color:{{ r.dbhFg }}">{{ r.dbh }}</td>
+              <td style="background:{{ r.unitBg }};color:{{ r.unitFg }}">{{ r.unit }}</td>
+              <td style="background:{{ r.hmBg }};color:{{ r.hmFg }}">{{ r.hm }}</td>
+              <td><span class="dqm-key" style="width:190px" tabindex="0">{{ r.kFull }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="color:rgba(49,51,63,.6)">No plot uses diameter, inches or an "other" height method.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section>
+{% for g in groups %}
+<div class="dqm-gap"></div>
+<section class="dqm-sec" style="gap:12px">
+  <h3 class="dqm-h3">{{ g.g }}</h3>
+  {% for c in g.checks %}
+  <details class="dqm dqm-panel" {% if not c.count %}data-empty{% endif %}>
+    <summary class="dqm-panel-head" style="flex-wrap:wrap">
+      <span class="dqm-chev" style="width:14px;font-size:15px;color:rgba(49,51,63,.6)">{% if c.count %}<span class="chev-closed">▸</span><span class="chev-open">▾</span>{% endif %}</span>
+      <span class="dqm-code">{{ c.code }}</span>
+      <span style="font-weight:600;flex:1;min-width:200px">{{ c.name }}</span>
+      <span class="dqm-count" style="background:{{ c.countBg }};color:{{ c.countFg }}">{{ c.count }}</span>
+    </summary>
+    {% if c.count %}
+    <div class="dqm-panel-body" style="gap:8px">
+      {% if c.isOther %}
+      <div style="color:rgba(49,51,63,.75);font-size:14px;text-wrap:pretty">This table shows all species recorded as "other", in alphabetical order.<span style="display:block;margin-top:6px">Use it to check:</span><ul style="margin:2px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px"><li>misspellings (the same name typed in slightly different ways)</li><li>double names: the same tree written in different ways or languages</li><li>whether the same name is put in the same group (woody, banana, palm, bamboo, non-woody, living fence) every time</li></ul><span style="display:block;margin-top:6px">Open a name to see who recorded it, on which day and in which plot.</span></div>
+      <div class="dqm-box" style="--ocols:minmax(220px,2fr) minmax(120px,1fr) 140px">
+        <div style="min-width:560px">
+          <div class="dqm-row dqm-head" style="grid-template-columns:var(--ocols);padding-top:0"><span>Other species</span><span>Group</span><span class="r">Number of trees</span></div>
+          {% for o in c.others %}
+          <details class="dqm">
+            <summary class="dqm-row" style="grid-template-columns:var(--ocols)">
+              <span style="display:flex;gap:8px;align-items:center"><span class="dqm-chev"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>{{ o.name }}</span>
+              <span>{{ o.cat }}</span><span class="r">{{ o.n }}</span>
+            </summary>
+            <div style="padding:4px 12px 12px 32px;border-bottom:1px solid rgba(49,51,63,.07);background:#FCFCFD">
+              <div class="dqm-row dqm-head dqm-xs" style="grid-template-columns:minmax(140px,1fr) 110px 210px 70px;background:transparent;font-size:13px"><span>Enumerator</span><span>Day</span><span>Plot key</span><span class="r">Trees</span></div>
+              {% for x in o.entries %}
+              <div class="dqm-row dqm-xs" style="grid-template-columns:minmax(140px,1fr) 110px 210px 70px;font-size:13px"><span>{{ x.e }}</span><span>{{ x.day }}</span><span class="dqm-key" style="width:190px" tabindex="0">{{ x.kFull }}</span><span class="r">{{ x.n }}</span></div>
+              {% endfor %}
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div style="color:rgba(49,51,63,.75);font-size:14px;text-wrap:pretty;display:flex;flex-direction:column;gap:6px"><span style="font-weight:600">{{ c.plainHead }}</span><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">{% for b in c.plain %}<li>{{ b }}</li>{% endfor %}</ul></div>
+      <div class="dqm-box">
+        <table class="dqm-table dqm-t13" style="min-width:820px">
+          <thead><tr><th class="r">#</th><th>Enumerator</th><th>Submitted</th><th>Finding</th><th>{{ c.detailLabel }}</th><th>Key</th></tr></thead>
+          <tbody>
+            {% for r in c.rows %}
+            <tr>
+              <td class="r" style="color:rgba(49,51,63,.6)">{{ r.num }}</td><td>{{ r.e }}</td><td style="white-space:nowrap">{{ r.date }}</td><td>{{ r.finding }}</td>
+              <td style="background:{{ r.detailBg }};color:{{ r.detailFg }}">{{ r.detail }}</td>
+              <td><span class="dqm-key" style="width:190px" tabindex="0">{{ r.kFull }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </details>
+  {% endfor %}
+</section>
+{% endfor %}
+<div class="dqm-gap"></div>
+<section class="dqm-sec" style="gap:12px">
+  <h3 class="dqm-h3">Height, stems and circumference</h3>
+</section>
