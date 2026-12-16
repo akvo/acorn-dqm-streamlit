@@ -2,3 +2,25 @@ logs
 __pycache__
 *.DS_Store
 output/
+venv/
+
+# API response cache (dev mode)
+data_cache/*.json
+
+# Environment variables
+.env
+.streamlit/secrets.toml
+
+# Agent Config & Docs
+.agent/
+agent_docs/
+.python-version
+docs/decisions
+docs/research_logs
+
+version2/data/*
+version2/.ipynb_checkpoints/*
+
+.vscode
+version2/SCTOData/*
+version2/SCTOSpreadsheets/*
