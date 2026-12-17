@@ -740,6 +740,25 @@ def tree_reasons(r) -> str:
 
 
 # ------------------------------------------------------------------------------ DQ vs GT
+def _ba_missing_reason(r) -> str:
+    """Why the plot's basal area is missing, from the official fail reason, in plain words."""
+    part = next((x for x in str(r.get("why") or "").split("; ") if x.startswith("basal area:")), "")
+    words = {
+        "no stems measured in": "no circumference recorded in",
+        "not calculable in": "no usable circumference in",
+        "no matched subplots in": "no matched subplots in",
+    }
+    sides = {}
+    for bit in part.replace("basal area:", "").split(" and "):
+        bit = bit.strip()
+        for k, v in words.items():
+            if bit.startswith(k):
+                sides.setdefault(v, []).append(bit[len(k) :].strip())
+    if not sides:
+        return "no circumference recorded"
+    return "; ".join(f"{v} {' and '.join(x)}" for v, x in sides.items())
+
+
 def _okc(ok, t):
     return {"t": t, **(PASS if ok else FAIL)}
 
@@ -765,8 +784,14 @@ def dq_vs_gt(model, f=None) -> dict:
                 f"Species composition: {pc(r['found'], 0)} of GT species found"
                 + ("" if r["domOk"] else ", dominant species differs")
             )
+        ba_na = r["baD"] is None or r["baG"] is None
+        ba_why = _ba_missing_reason(r) if ba_na else ""
         if not c["ba"]:
-            reasons.append(f"Basal area deviation {pc(r['baDev'])} > 15%")
+            reasons.append(
+                f"Basal area could not be calculated ({ba_why})"
+                if ba_na
+                else f"Basal area deviation {pc(r['baDev'])} > 15%"
+            )
         if not c["spl"]:
             reasons.append(f"Species level: {pc(r['spPass'], 0)} passed, {r['fail4a']} species failing 4a")
         dd = "n/a" if r["days"] is None else f"{r['days']} day" + ("" if r["days"] == 1 else "s")
@@ -847,7 +872,10 @@ def dq_vs_gt(model, f=None) -> dict:
                 "match": _okc(c["match"], f"{r['matched']}/{r['validGT']} · {pc(match_pct, 0)}"),
                 "tree": _okc(c["tree"], f"{r['tD']} / {r['tG']} · {pc(r['treeDev'])}"),
                 "sp": _okc(c["sp"], f"{pc(r['found'], 0)} · " + ("dominant ✓" if r["domOk"] else "dominant ✗")),
-                "ba": _okc(c["ba"], f"{f1(r['baD'])} / {f1(r['baG'])} · {pc(r['baDev'])}"),
+                "ba": _okc(
+                    c["ba"],
+                    f"not calculated · {ba_why}" if ba_na else f"{f1(r['baD'])} / {f1(r['baG'])} · {pc(r['baDev'])}",
+                ),
                 "spl": _okc(c["spl"], pc(r["spPass"], 0) + (f" · {r['fail4a']} 4a ✗" if r["fail4a"] else "")),
                 "res": chip(res, PASS if res == "Pass" else FAIL if res == "Fail" else HOLD),
                 "height": height,
@@ -894,7 +922,11 @@ def dq_vs_gt(model, f=None) -> dict:
                 "bc1": card(
                     "Does the basal area of all species with 10+ trees match?",
                     len(big_ok) == len(big),
-                    ("Yes" if len(big_ok) == len(big) else "No") + f" · {len(big_ok)} of {len(big)} match",
+                    (
+                        "n/a · no species with 10+ trees"
+                        if not big
+                        else ("Yes" if len(big_ok) == len(big) else "No") + f" · {len(big_ok)} of {len(big)} match"
+                    ),
                 ),
                 "bc2": card(
                     "Does the tree count of the other species match?",

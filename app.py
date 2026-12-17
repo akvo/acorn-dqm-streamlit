@@ -509,15 +509,13 @@ with st.sidebar:
                 if cached_data_exists and cache_time:
                     # Show both buttons: Use Cached and Fetch Fresh
                     age_str = format_time_ago(cache_time)
-                    col1, col2 = st.columns(2)
-                    with col1:
-                        use_cache_btn = st.button(f"📂 Use Cached ({age_str})", use_container_width=True)
-                    with col2:
-                        process_btn = st.button(
-                            "🚀 Fetch Fresh",
-                            type="primary",
-                            use_container_width=True,
-                        )
+                    # stacked, not side by side: the sidebar is too narrow for two buttons in a row
+                    process_btn = st.button(
+                        "🚀 Fetch fresh data",
+                        type="primary",
+                        use_container_width=True,
+                    )
+                    use_cache_btn = st.button(f"📂 Use cached data ({age_str})", use_container_width=True)
                 else:
                     # No cache - show single fetch button
                     process_btn = st.button(
