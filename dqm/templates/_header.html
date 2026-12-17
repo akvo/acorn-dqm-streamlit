@@ -1,0 +1,8 @@
+<div class="dqm-page-head">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <h1 class="dqm-h1">{{ title }}</h1>
+    {% if chip %}<span style="padding:3px 12px;border-radius:12px;font-size:14px;font-weight:600;background:{{ chip.bg }};color:{{ chip.fg }}">{{ chip.t }}</span>{% endif %}
+  </div>
+  <span class="dqm-intro">{{ intro }}</span>
+  {% if copy_tip %}<span class="dqm-copytip">To copy a key, click its cell and press Cmd+C (Mac) or Ctrl+C (Windows).</span>{% endif %}
+</div>

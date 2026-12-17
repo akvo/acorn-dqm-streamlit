@@ -1,0 +1,10 @@
+<div class="dqm-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  {% for m in cards %}
+  <div class="dqm-card" style="gap:8px;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px">{{ m.label }}</span><span class="dqm-chip" style="background:{{ m.bg }};color:{{ m.fg }}">{{ m.t }}</span></div>
+    <span style="font-size:32px;line-height:1.1">{{ m.value }}</span>
+    <div style="position:relative;height:8px;border-radius:4px;background:#F0F2F6"><div style="height:100%;border-radius:4px;background:#2E7D32;width:{{ m.w }}"></div><div style="position:absolute;left:80%;top:-4px;bottom:-4px;width:2px;background:#31333F" title="80% threshold"></div></div>
+    <span style="font-size:13px;color:rgba(49,51,63,.6)">{{ m.sub }}</span>
+  </div>
+  {% endfor %}
+</div>

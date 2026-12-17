@@ -1,0 +1,80 @@
+<section class="dqm-sec">
+  {% with cards=valCards %}{% include "_case_cards.html" %}{% endwith %}
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">Which validity rules fail most?</h3>
+    <span class="dqm-sub">This graph shows how many <em>subplots</em> fail each validity check. Use it to identify areas where enumerators may need additional support or retraining.</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    {% for b in ruleBars %}
+    <div style="display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:14px">
+      <span>{{ b.label }}</span>
+      <div style="height:14px;border-radius:3px;background:#F0F2F6;overflow:hidden"><div style="height:100%;background:#E4572E;width:{{ b.w }}"></div></div>
+      <span style="text-align:right">{{ b.n }}</span>
+    </div>
+    {% else %}
+    <span class="dqm-sub">No subplot fails a validity rule.</span>
+    {% endfor %}
+  </div>
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">Which plots are valid?</h3>
+    <span class="dqm-sub">Each row is an enumerator, worst first. A plot is valid when at least 80% of its measured subplots, and at least 6, are valid. Click an enumerator to see their plots, then a plot to see which subplots failed and why.</span>
+  </div>
+  <div class="dqm-box" style="--cols:minmax(220px,2.2fr) repeat(5,minmax(90px,1fr));--pcols:64px 100px 84px 64px 120px 84px 90px 210px">
+    <div style="min-width:760px">
+      <div class="dqm-row dqm-head" style="grid-template-columns:var(--cols)" data-cols>
+        <span>Enumerator</span><span class="r">Plots</span><span class="r">Valid plots</span><span class="r">Measured subplots</span><span class="r">Valid subplots</span><span class="r">Plots valid (≥ 80%)</span>
+      </div>
+      {% for r in valEnums %}
+      <details class="dqm">
+        <summary class="dqm-row" style="grid-template-columns:var(--cols)">
+          <span style="display:flex;gap:8px;align-items:center"><span class="dqm-chev"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>{{ r.e }}</span>
+          <span class="r">{{ r.n }}</span><span class="r">{{ r.nv }}</span><span class="r">{{ r.m }}</span><span class="r">{{ r.v }}</span>
+          <span class="r" style="font-weight:600;color:{{ r.fg }}">{{ r.rate }}</span>
+        </summary>
+        <div style="padding:4px 12px 14px 32px;border-bottom:1px solid rgba(49,51,63,.07);background:#FCFCFD;font-size:13px">
+          <div class="dqm-row dqm-head dqm-sm" style="grid-template-columns:var(--pcols);background:transparent">
+            <span class="r">#</span><span>Collected</span><span class="r">Measured</span><span class="r">Valid</span><span class="r">% valid (≥ 80%)</span><span class="r">≥ 6 valid</span><span>Plot</span><span>Plot key</span>
+          </div>
+          {% for p in r.plots %}
+          <details class="dqm" {% if not p.hasBad %}data-empty{% endif %}>
+            <summary class="dqm-row dqm-sm" style="grid-template-columns:var(--pcols)">
+              <span class="r" style="white-space:nowrap">{% if p.hasBad %}<span class="dqm-chev" style="margin-right:6px;font-size:11px"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>{% endif %}{{ p.num }}</span>
+              <span>{{ p.date }}</span><span class="r">{{ p.measured }}</span><span class="r">{{ p.nValid }}</span>
+              <span class="r" style="font-weight:600;color:{{ p.pctFg }}">{{ p.pct }}</span>
+              <span class="r" style="color:{{ p.sixFg }}">{{ p.six }}</span>
+              <span><span class="dqm-chip" style="background:{{ p.bg }};color:{{ p.fg }}">{{ p.t }}</span></span>
+              <span class="dqm-key" style="width:190px" tabindex="0">{{ p.kFull }}</span>
+            </summary>
+            {% if p.hasBad %}
+            <div style="padding:2px 10px 12px 40px;border-bottom:1px solid rgba(49,51,63,.06)">
+              <div class="dqm-row dqm-head dqm-xs" style="grid-template-columns:80px minmax(0,1fr) 210px;background:transparent">
+                <span class="r">Subplot</span><span>Failed rules</span><span>Subplot key</span>
+              </div>
+              {% for q in p.subs %}
+              <div class="dqm-row dqm-xs" style="grid-template-columns:80px minmax(0,1fr) 210px">
+                <span class="r">{{ q.n }}</span><span style="color:#B3261E">{{ q.reasons }}</span><span class="dqm-key" style="width:190px" tabindex="0">{{ q.kFull }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </details>
+          {% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">Where are the plots?</h3>
+    <span class="dqm-sub">Each shape is a subplot: green is valid, red is invalid. Red clusters can point to a mapping problem in one area. Paste a key to find a specific plot.</span>
+  </div>
+</section>

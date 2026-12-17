@@ -6,7 +6,6 @@ Removed Plotly fallback as it causes hanging
 import streamlit as st
 import pandas as pd
 import config
-from ui.components import show_header, create_sidebar_filters, show_sidebar_info, require_auth
 from utils.data_processor import get_validation_summary
 from utils.session_manager import load_data
 
@@ -20,72 +19,54 @@ try:
 except ImportError:
     FOLIUM_AVAILABLE = False
 
-# Page config
-st.set_page_config(
-    page_title="Map View - Ground Truth DQM",
-    page_icon="🗺️",
-    layout="wide",
+from dqm import maps as dqm_maps, ui
+from dqm.model import RULES
+from dqm.page import start
+from dqm.store import filters as dqm_filters
+
+model = start(
+    "Map view",
+    "Subplot outlines on the map: green is valid, red is invalid (official validity rules). Click a subplot to see its area, "
+    "enumerator and why it failed. The enumerator and date filters in the sidebar apply.",
+    copy_tip=False,
 )
 
-# Refresh partner config from URL
-config.refresh_partner_config()
-
-# Authentication check
-require_auth()
+# this page keeps the original tool's layout: normal spacing between its elements
+st.html('<style>[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"]{gap:1rem}</style>')
 
 # Check if data exists (using persistent data store)
 data = load_data("gt")
 if data is None:
-    st.warning("⚠️ No data loaded. Please load data from the home page.")
-    if st.button("← Go to Home"):
-        st.switch_page("app.py")
+    st.warning("No GT data loaded. Load it under “Data connection” in the sidebar.")
     st.stop()
 st.session_state.data = data  # Ensure session state is in sync
 
 # Check if folium available
 if not FOLIUM_AVAILABLE:
-    st.error("📦 **Folium not installed!**")
-    st.markdown(
-        """
-    This map feature requires the Folium library.
-    
-    **To install:**
-    ```bash
-    pip install folium streamlit-folium
-    ```
-    
-    Then restart the application.
-    """
+    st.error(
+        "📦 **Folium not installed!** Install it with `pip install folium streamlit-folium` and restart the application."
     )
     st.stop()
 
-# Header
-show_header()
-
-st.markdown("## 🗺️ Interactive Map View")
-st.caption(
-    "Visual geospatial validation of subplot boundaries. Green polygons are valid, red polygons have validation issues. Click any subplot to see details including area, vertices, enumerator, and specific validation errors."
-)
-
-# Get data
+# Get data, filtered by the sidebar filters; colour by the official subplot validity
 gdf_subplots = st.session_state.data["subplots"]
+filtered_gdf = dqm_maps.filter_gdf(gdf_subplots, dqm_maps.plot_keys_in(model, dqm_filters(model))).copy()
+_valid = model.get("subplot_valid", {})
+_reasons = model.get("subplot_reasons", {})
+_why = {k: w for k, _, w in RULES}
+if "subplot_id" in filtered_gdf.columns:
+    filtered_gdf["geom_valid"] = [
+        _valid.get(str(s), bool(v)) for s, v in zip(filtered_gdf["subplot_id"], filtered_gdf["geom_valid"])
+    ]
+    filtered_gdf["reasons"] = [
+        "; ".join(_why.get(k, k) for k in _reasons.get(str(s), [])) for s in filtered_gdf["subplot_id"]
+    ]
 
-# Sidebar filters
-with st.sidebar:
-    # Apply filters first (shows date filter at top)
-    filtered_gdf = create_sidebar_filters(gdf_subplots)
-
-    # Show common sidebar info (partner, data status)
-    show_sidebar_info()
-
-    st.markdown("## 🎨 Map Options")
-
-    show_valid = st.checkbox("Show Valid Subplots", value=True)
-    show_invalid = st.checkbox("Show Invalid Subplots", value=True)
-
-    st.caption("💡 Use layer control on map to switch styles")
-
-    st.markdown("---")
+o1, o2, _ = st.columns([1, 1, 3])
+with o1:
+    show_valid = st.checkbox("Show valid subplots", value=True)
+with o2:
+    show_invalid = st.checkbox("Show invalid subplots", value=True)
 
 # Filter by validity
 if not show_valid:
@@ -114,13 +95,13 @@ with col4:
     avg_area = filtered_gdf["area_m2"].mean() if "area_m2" in filtered_gdf.columns else 0
     st.metric("Avg Area", f"{avg_area:.0f} m²")
 
-st.markdown("---")
+ui.gap(24)
 
 # ============================================
 # PLOT SELECTION DROPDOWN
 # ============================================
 
-st.markdown("### 🎯 Plot Selection")
+ui.html("_section_head.html", title="Plot selection", sub="")
 st.caption(
     "Select a specific plot to zoom in and inspect its subplots in detail. Useful for investigating clusters of errors or verifying field team data collection patterns."
 )
@@ -472,7 +453,7 @@ st.markdown("---")
 # TREE COUNT MAP
 # ============================================
 
-st.markdown("## 🌳 Tree Count Map")
+ui.html("_section_head.html", title="Tree count map", sub="")
 st.caption(
     "Visualizes tree density per subplot using a green color gradient (darker = more trees, grey = no trees). Filter by vegetation type to see distribution of specific species categories. Use this to identify under-planted subplots or verify expected planting patterns."
 )
@@ -739,7 +720,7 @@ else:
 
 # Download visible subplots
 st.markdown("---")
-st.markdown("### 📥 Export Map Data")
+ui.html("_section_head.html", title="Export map data", sub="")
 st.caption(
     "Download the currently filtered data for use in GIS software (QGIS, ArcGIS) or spreadsheets. GeoJSON preserves geometry for mapping. CSV is for tabular analysis. 'Errors Only' exports just invalid subplots for targeted field revisits."
 )
@@ -817,7 +798,7 @@ with col3:
 
 # Additional info
 st.markdown("---")
-st.markdown("### 💡 Tips")
+ui.html("_section_head.html", title="Tips", sub="")
 
 col1, col2 = st.columns(2)
 

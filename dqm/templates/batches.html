@@ -1,0 +1,42 @@
+<section class="dqm-sec">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">Is every enumerator DQ-checked often enough?</h3>
+    <span class="dqm-sub">Each enumerator needs at least 1 DQ check for every 5 plots, done the day after the GT visit. Enumerators missing the most checks are listed first.</span>
+  </div>
+  <div class="dqm-box">
+    <table class="dqm-table" style="min-width:720px">
+      <thead><tr><th>Enumerator</th><th class="r">GT plots</th><th class="r">DQ checks required</th><th class="r">DQ checks done</th><th class="r">With valid timing</th><th class="r">Missing</th><th>1 in 5 rule</th></tr></thead>
+      <tbody>
+        {% for r in sampling %}
+        <tr><td>{{ r.e }}</td><td class="r">{{ r.n }}</td><td class="r">{{ r.req }}</td><td class="r">{{ r.all }}</td><td class="r">{{ r.valid }}</td>
+          <td class="r" style="font-weight:600;color:{{ r.missFg }}">{{ r.missing }}</td><td><span class="dqm-chip" style="background:{{ r.bg }};color:{{ r.fg }}">{{ r.t }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<div class="dqm-gap"></div>
+<section class="dqm-sec">
+  <div class="dqm-sec-head">
+    <h3 class="dqm-h3">What is each batch's status?</h3>
+    <span class="dqm-sub">A batch is a run of one enumerator's plots, ending with the plot that was DQ-checked. The batch takes that plot's result: pass, fail, on hold (checked on the wrong day) or pending (not checked yet). Failed batches need to be corrected. Click a batch to see its plots.</span>
+  </div>
+  <div class="dqm-box" style="--bcols:minmax(200px,1.6fr) 90px 80px minmax(200px,1.4fr) minmax(230px,1.6fr) 110px"><div style="min-width:760px">
+    <div class="dqm-row dqm-head" style="grid-template-columns:var(--bcols)"><span>Enumerator</span><span>Batch</span><span class="r">Plots</span><span>Collected</span><span>Closed by</span><span>Status</span></div>
+    {% for b in batches %}
+    <details class="dqm">
+      <summary class="dqm-row" style="grid-template-columns:var(--bcols)">
+        <span style="display:flex;gap:8px;align-items:center"><span class="dqm-chev"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>{{ b.e }}</span>
+        <span>{{ b.bn }}</span><span class="r">{{ b.n }}</span><span>{{ b.from }}</span><span>{{ b.closer }}</span>
+        <span><span class="dqm-chip" style="background:{{ b.bg }};color:{{ b.fg }}">{{ b.t }}</span></span>
+      </summary>
+      <div style="padding:4px 12px 14px 32px;border-bottom:1px solid rgba(49,51,63,.07);background:#FCFCFD;font-size:13px">
+        <div class="dqm-row dqm-head dqm-sm" style="grid-template-columns:50px 110px minmax(180px,1fr) 210px;background:transparent"><span class="r">#</span><span>Collected</span><span>Role</span><span>GT plot key</span></div>
+        {% for p in b.plots %}
+        <div class="dqm-row dqm-sm" style="grid-template-columns:50px 110px minmax(180px,1fr) 210px"><span class="r">{{ p.num }}</span><span>{{ p.date }}</span><span>{{ p.role }}</span><span class="dqm-key" style="width:190px" tabindex="0">{{ p.kFull }}</span></div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endfor %}
+  </div></div>
+</section>
