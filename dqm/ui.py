@@ -89,6 +89,8 @@ details.dqm[data-empty] > summary{cursor:default}
 .dqm-table.dqm-t13 th, .dqm-table.dqm-t13 td{padding:7px 10px}
 .dqm-table.dqm-t13 td{border-bottom-color:rgba(49,51,63,.06)}
 .dqm-table .bl{border-left:1px solid rgba(49,51,63,.12)}
+.dqm-dqgrid > div > div > span, .dqm-dqgrid summary > span{min-width:0;overflow-wrap:anywhere}
+.dqm-table.dqm-bt th, .dqm-table.dqm-bt td{padding:7px 8px}
 .dqm-panel{border:1px solid rgba(49,51,63,.2);border-radius:8px}
 .dqm-panel-head{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:15px;border-radius:8px}
 .dqm-panel-body{padding:0 16px 16px;display:flex;flex-direction:column}
@@ -101,6 +103,11 @@ details.dqm[data-empty] > summary{cursor:default}
 .stDownloadButton button p, .dqm-primary button p, .st-key-tr_mark button p{white-space:nowrap}
 .st-key-map_q input{font-family:'Source Code Pro',monospace;font-size:13px}
 [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"]{gap:0}
+/* data connection panel: room between the inputs, buttons and messages */
+[data-testid="stSidebarUserContent"] [data-testid="stExpander"] [data-testid="stVerticalBlock"]{gap:12px}
+[data-testid="stSidebarUserContent"] [data-testid="stExpander"] hr{margin:6px 0}
+[data-testid="stSidebarUserContent"] [data-testid="stExpander"] [data-testid="stAlert"] p{font-size:14px}
+[data-testid="stSidebarUserContent"] [data-testid="stExpander"] h3{font-size:16px;padding:4px 0 0}
 [data-testid="stSidebarUserContent"] [data-testid="stElementContainer"]:has([data-baseweb="select"]),
 [data-testid="stSidebarUserContent"] [data-testid="stElementContainer"]:has([data-testid="stDateInput"]){margin-bottom:14px}
 [data-testid="stSidebarHeader"]{height:2.25rem;min-height:2.25rem;padding:8px 12px 0}

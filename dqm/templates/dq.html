@@ -43,7 +43,7 @@
   {% if not dqRows %}
   <div style="padding:16px;border:1px solid rgba(49,51,63,.12);border-radius:8px;color:rgba(49,51,63,.6);font-size:14px">No DQ-checked plots for these filters{% if not has_dq %} (no DQ data loaded){% endif %}.</div>
   {% else %}
-  <div class="dqm-box" style="font-size:13px;--dqcols:28px 36px minmax(180px,1fr) 80px 120px 140px 150px 150px 130px 110px 120px 210px 210px"><div style="min-width:1640px">
+  <div class="dqm-box dqm-dqgrid" style="font-size:13px;--dqcols:24px 28px minmax(100px,1.3fr) minmax(56px,.6fr) repeat(5,minmax(78px,1fr)) minmax(56px,.6fr) minmax(72px,.9fr) minmax(80px,1fr) minmax(80px,1fr)"><div style="min-width:890px">
     <div style="display:grid;grid-template-columns:var(--dqcols);align-items:end;background:#FAFAFA;color:rgba(49,51,63,.6);border-bottom:1px solid rgba(49,51,63,.1)">
       <span></span><span style="padding:9px 6px;text-align:right">#</span><span style="padding:9px 8px">Enumerators DQ / GT</span><span style="padding:9px 8px">GT → DQ (1 day)</span><span style="padding:9px 8px">Subplots matched (≥ 80%)</span><span style="padding:9px 8px">Tree count (≤ 10%)</span><span style="padding:9px 8px">Species match (≥ 80%) +&nbsp; same dominant</span><span style="padding:9px 8px">Basal area m²/ha (≤ 15%)</span><span style="padding:9px 8px">Species level tree count and BA(≥ 80%)</span><span style="padding:9px 8px">Result</span><span style="padding:9px 8px">Height (monitoring)</span><span style="padding:9px 8px">DQ plot key</span><span style="padding:9px 8px">GT plot key</span>
     </div>
@@ -61,10 +61,10 @@
         <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.spl.bg }};color:{{ p.spl.fg }}">{{ p.spl.t }}</span>
         <span style="padding:10px 8px"><span class="dqm-chip" style="background:{{ p.res.bg }};color:{{ p.res.fg }}">{{ p.res.t }}</span></span>
         <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.height.bg }};color:{{ p.height.fg }}">{{ p.height.t }}</span>
-        <span style="margin:4px 8px;padding:6px 4px"><span class="dqm-key" style="width:186px" tabindex="0">{{ p.dqK }}</span></span>
-        <span style="margin:4px 8px;padding:6px 4px"><span class="dqm-key" style="width:186px" tabindex="0">{{ p.gtK }}</span></span>
+        <span style="margin:4px 6px;padding:6px 2px;min-width:0"><span class="dqm-key" tabindex="0">{{ p.dqK }}</span></span>
+        <span style="margin:4px 6px;padding:6px 2px;min-width:0"><span class="dqm-key" tabindex="0">{{ p.gtK }}</span></span>
       </summary>
-      <div style="padding:4px 16px 18px 64px;display:flex;flex-direction:column;gap:14px;max-width:1100px">
+      <div style="padding:4px 16px 18px 52px;display:flex;flex-direction:column;gap:14px;max-width:1200px">
         {% if p.timingNote %}<span style="color:#7A5A00;font-size:14px">{{ p.timingNote }}</span>{% endif %}
         <div style="display:flex;flex-direction:column;gap:6px">
           <span style="font-size:14px;font-weight:600">Unmatched subplots <span style="font-weight:400;color:rgba(49,51,63,.6)">· subplots with no counterpart in the other team, so not compared</span></span>
@@ -88,7 +88,7 @@
           <span style="font-size:14px;font-weight:600">Species, basal area and tree count</span>
           <div style="display:flex;gap:16px;font-size:13px;color:rgba(49,51,63,.7);flex-wrap:wrap"><span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:12px;border-radius:2px;background:rgba(28,131,225,.08)"></span>Judged on basal area: species with 10+ GT trees, within 20% or 0.2 m²/ha</span><span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:12px;border-radius:2px;background:rgba(255,193,7,.14)"></span>Judged on tree count: other species, within 1 tree</span></div>
           <div class="dqm-box">
-            <table class="dqm-table dqm-t13 dqm-bt" style="min-width:1080px">
+            <table class="dqm-table dqm-t13 dqm-bt" style="min-width:760px">
               <thead><tr><th>Species</th><th>Recorded in</th><th>Dominant in</th><th>Judged on</th><th class="r bl">BA DQ m²/ha</th><th class="r">BA GT m²/ha</th><th class="r">BA deviation</th><th class="r bl">Trees DQ</th><th class="r">Trees GT</th><th class="r">Δ trees</th><th class="bl">Species result</th></tr></thead>
               <tbody>
                 {% for x in p.bt %}

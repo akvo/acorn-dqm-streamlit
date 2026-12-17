@@ -15,7 +15,6 @@ After "Fetch GT + DQ Data" the app loads the GT form **and** the DQ form, runs e
 | Case result | Case validity, DQ pass rate, payment factor, and "What to fix first" cards |
 | Subplot & plot validity | Rule failures, plots per enumerator (expandable to subplots), the subplot map with key search and a coverage-only filter, CSV export of the validity errors |
 | Vegetation checks | Findings per enumerator, measurement methods to confirm, the QC report checks (missing subplots, reverted answers, high density, unclassified species), and the **flagged trees with the daily review** |
-| Map view | The tool's original map page (subplot map, plot zoom, tree count map, exports), now coloured by the official validity rules and following the sidebar filters |
 | DQ vs GT results | The five criteria per DQ-checked plot, expandable to the species-by-species detail; DQ plots that could not be matched |
 | Batches & sampling | The 1-in-5 sampling rule per enumerator and the status of every batch |
 | How the case is judged | What each page checks and which survey fields it uses |

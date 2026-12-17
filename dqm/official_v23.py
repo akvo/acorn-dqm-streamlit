@@ -788,9 +788,8 @@ def build_geometry_check(gt_path: str) -> dict:
     Subplot valid = geometry valid (area/shape/GPS/overlap rules) AND content valid
     (<= MAX_OTHER_WITHOUT_NAME 'other' species without a name).
 
-    Plot valid = at least PLOT_MIN_VALID_SHARE of its MEASURED subplots are valid, and at least
-    PLOT_MIN_VALID_SUBPLOTS valid subplots. Subplots that were not measured (small farm, no access,
-    bare land - reported by the enumerator in measured_subplots) do not count against the plot.
+    Plot valid = at least PLOT_MIN_VALID_SHARE of its measured subplots are valid, and at least
+    PLOT_MIN_VALID_SUBPLOTS valid subplots. Measured subplots = all subplots recorded in the plot.
 
     Returns plot_summary (one row per plot), subplot_detail (one row per subplot) and
     case_summary (one row: the contract's case thresholds)."""
@@ -849,8 +848,12 @@ def build_geometry_check(gt_path: str) -> dict:
     plot_summary["n_subplots_valid"] = plot_summary["n_subplots_valid"].fillna(0).astype(int)
     plot_summary["n_subplots_invalid"] = plot_summary["n_subplots_total"] - plot_summary["n_subplots_valid"]
 
-    # measured subplots as reported by the enumerator (fallback: subplots in the data)
-    measured = plot_summary["measured_subplots"].fillna(plot_summary["n_subplots_total"]).astype(float)
+    # measured subplots = every subplot recorded in the plot. The enumerator's own count
+    # (measured_subplots) is kept for reference but is not used: it can be lower than the
+    # subplots actually in the data, which would hide invalid subplots.
+    plot_summary["measured_subplots_reported"] = plot_summary["measured_subplots"]
+    plot_summary["measured_subplots"] = plot_summary["n_subplots_total"]
+    measured = plot_summary["measured_subplots"].astype(float)
     plot_summary["pct_valid_of_measured"] = np.where(
         measured > 0, (plot_summary["n_subplots_valid"] / measured * 100).clip(upper=100).round(1), np.nan
     )

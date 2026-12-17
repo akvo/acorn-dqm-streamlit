@@ -111,9 +111,3 @@ def coverage_keys(model: dict, f) -> set:
     from dqm.store import plot_in
 
     return {model["plots"][i]["key"] for i in model["cov"] if plot_in(model, model["plots"][i], f)}
-
-
-def filter_gdf(gdf, keys: set):
-    if gdf is None or "PLOT_KEY" not in getattr(gdf, "columns", []):
-        return gdf
-    return gdf[gdf["PLOT_KEY"].isin(keys)]
