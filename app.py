@@ -288,6 +288,8 @@ def fetch_surveycto_data(
 
         response.raise_for_status()
         json_data = response.json()
+        if not json_data:
+            return False, None, f"SurveyCTO returned no {label} submissions for form '{form_id}'"
 
         if progress_bar:
             mid_progress = progress_start + (progress_end - progress_start) // 2
@@ -787,6 +789,17 @@ if st.session_state.data_source_mode == "api" and process_btn and st.session_sta
                 response.raise_for_status()
 
                 json_data = response.json()
+
+                if not json_data:
+                    progress_bar.empty()
+                    st.error("❌ SurveyCTO returned 0 Ground Truth submissions for this case.")
+                    st.markdown(
+                        f"- Form ID: `{form_id}`\n"
+                        f"- Only submissions from **{start_date_str or 'any date'}** onwards are requested\n\n"
+                        "Check in SurveyCTO that this form exists under this ID, that your account can see its "
+                        "data, and that it has submissions after that date."
+                    )
+                    st.stop()
 
                 st.success(f"✅ Fetched {len(json_data)} submissions")
 
