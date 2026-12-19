@@ -37,7 +37,13 @@ def start(title: str, intro: str, copy_tip: bool = True, chip=None, download=Non
             label, data, name = download
             with st.container(key="dl_" + name.split(".")[0][-24:].replace(" ", "_")):
                 st.download_button(
-                    label, data=data() if callable(data) else data, file_name=name, mime="text/csv", type="primary"
+                    label,
+                    data=data() if callable(data) else data,
+                    file_name=name,
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    if name.endswith(".xlsx")
+                    else "text/csv",
+                    type="primary",
                 )
     else:
         ui.html("_header.html", title=title, intro=intro, copy_tip=copy_tip, chip=chip)

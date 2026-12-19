@@ -30,8 +30,9 @@ On "Vegetation checks", each flagged tree has a "Genuine problem" tick box:
 2. Tick the trees that are genuine problems, then press "Mark the … trees shown as checked". Ticked
    trees are saved as genuine problems, the others as checked and fine.
 3. Use the Review filter to see reviewed trees; changing a tick there saves straight away.
-4. The vegetation correction sheet (CSV) contains only trees reviewed as a genuine problem, plus the
-   other vegetation findings.
+4. The vegetation clarifications sheet (.xlsx, README + GT sheets, `dqm/correction_sheet.py`) lists
+   only the trees reviewed as a genuine problem: one row per flagged value, with "Correct Value" and
+   "Type of error" left blank for the partner.
 
 Decisions are saved per tree key and per set of flags (`dqm/review.py`), so they survive new data and
 new sessions, and a tree that gets a new flag shows up as "not yet reviewed" again.

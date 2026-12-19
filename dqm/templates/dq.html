@@ -38,7 +38,7 @@
       <li><span style="font-weight:600">Basal area:</span> the total trunk area (from the circumferences) is no more than 15% apart.</li>
       <li><span style="font-weight:600">Species level:</span> species by species, at least 80% must agree, and every species with 10 or more GT trees must agree. Big species are compared on basal area (within 20% or 0.2 m²/ha), smaller ones on tree count (within 1 tree).</li>
     </ul>
-    <span style="font-size:13px">The DQ check must also be done the day after GT. If not, the plot is flagged for timing and left out of the pass rate.</span>
+    <span style="font-size:13px">The DQ check must also be done the day after GT. If not, the plot is flagged for timing: it still counts in the pass rate, and its batch is on hold until the timing is explained.</span>
   </div>
   {% if not dqRows %}
   <div style="padding:16px;border:1px solid rgba(49,51,63,.12);border-radius:8px;color:rgba(49,51,63,.6);font-size:14px">No DQ-checked plots for these filters{% if not has_dq %} (no DQ data loaded){% endif %}.</div>
