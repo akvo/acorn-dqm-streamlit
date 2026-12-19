@@ -119,6 +119,12 @@ def _num(v, d=None):
     return round(v, d) if d is not None else v
 
 
+def _exact(v):
+    """A recorded value as typed: whole numbers as int, otherwise up to 3 decimals."""
+    v = _num(v, 3)
+    return None if v is None else int(v) if float(v).is_integer() else v
+
+
 def _int(v):
     v = _num(v)
     return None if v is None else int(round(v))
@@ -251,6 +257,7 @@ def compute_case(gt_source: list, dq_source: list | None = None, case_name: str 
                 dm=g("dbh_method"),
                 du=g("dbh_unit"),
                 hm=g("height_method"),
+                eid=None if g("enumerator_id") is None else str(g("enumerator_id")).removesuffix(".0"),
             )
         )
     cs = val["case_summary"].iloc[0]
@@ -471,6 +478,17 @@ def _flag_trees(source, PI, plots, n_enums) -> dict:
             "n10": g["circumference_10cm"].count(),
         }
     )
+
+    # which circumference_bh_group entry holds the largest stem (for the clarifications sheet's key)
+    def largest_entry(col):
+        if "KEY" not in cir.columns:
+            return pd.Series(dtype=float)
+        c = cir.dropna(subset=[col]).sort_values(col, ascending=False, kind="stable").drop_duplicates("MK")
+        n = c["KEY"].astype(str).str.extract(r"circumference_bh_group\[(\d+)\]$")[0]
+        return pd.to_numeric(n, errors="coerce").set_axis(c["MK"].values)
+
+    agg["cmi"] = largest_entry("circumference_bh")
+    agg["c10i"] = largest_entry("circumference_10cm")
     t = mea.merge(veg[["VK", "sp", "spk", "form", "tree_year_planted", "age_estimation"]], on="VK", how="left").merge(
         agg, left_on="MK", right_index=True, how="left"
     )
@@ -561,16 +579,16 @@ def _flag_trees(source, PI, plots, n_enums) -> dict:
                 int(mt.group(3)),
                 int(mt.group(4)),
                 sid(str(r["sp"])),
-                _num(r["h"], 1),
-                _num(r["cop"], 1),
+                _exact(r["h"]),
+                _exact(r["cop"]),
                 _int(r["sb"]),
                 int(r["nb"]),
                 _int(r["s10"]),
                 int(r["n10"]),
                 _int(r["cb"]),
-                _int(r["cmax"]),
+                _exact(r["cmax"]),
                 _int(r["c10"]),
-                _int(r["c10max"]),
+                _exact(r["c10max"]),
                 _int(r["yr"]),
                 1 if r["est"] else 0,
                 int(r["mask"]),
@@ -580,6 +598,8 @@ def _flag_trees(source, PI, plots, n_enums) -> dict:
                 _int(r["gmcb"]),
                 _int(r["smc"]),
                 sid(str(ref)),
+                _int(r["cmi"]),
+                _int(r["c10i"]),
             ]
         )
         e = plots[pi]["e"]

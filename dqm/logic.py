@@ -57,7 +57,9 @@ def summary(model: dict, f: dict | None = None) -> dict:
         p = plots[r["gi"]]
         if plot_in(model, p, f):
             DQ.append(dict(r, en=enums[p["e"]], date=p["date"], day=p["day"]))
-    counted = [r for r in DQ if r["timingOk"]]
+    # as in the official script (v2.3): a timing problem is flagged (batch "DQ on hold")
+    # but the plot still counts in the DQ pass rate
+    counted = DQ
     n_pass = sum(1 for r in counted if r["pass_"])
     n_fail = sum(1 for r in counted if not r["pass_"])
     on_hold = [r for r in DQ if not r["timingOk"]]
@@ -164,7 +166,7 @@ def overview(model, f=None) -> dict:
         {
             "label": "DQ on hold (timing)",
             "value": str(len(s["on_hold"])),
-            "sub": "Left out of the pass rate until explained",
+            "sub": "Still counted in the pass rate; batch on hold until explained",
         },
         {
             "label": "Enumerators meeting DQ sampling",
@@ -199,7 +201,7 @@ def overview(model, f=None) -> dict:
         (
             "DQ on hold (timing)",
             len(s["on_hold"]),
-            "Explain the delay; these plots do not count until then.",
+            "Explain the timing; their batches stay on hold until then.",
             "batches",
         ),
         (
@@ -610,7 +612,8 @@ def trees(model, f=None) -> list:
             gmcb,
             smc,
             rfx,
-        ) = t
+        ) = t[:24]
+        cmi, c10i = (t[24], t[25]) if len(t) >= 26 else (None, None)
         p = plots[pi]
         if not plot_in(model, p, f):
             continue
@@ -711,6 +714,7 @@ def trees(model, f=None) -> list:
             "cm": cmax,
             "cb": cb,
             "c10": c10,
+            "c10max": c10max,
             "yr": y,
         }
         key = skey(model, pi, sb_) + f"/new_vegetation[{vg}]/vegetation_measurements[{mm}]"
@@ -721,6 +725,11 @@ def trees(model, f=None) -> list:
                 "dd": p["day"],
                 "species": TSP[spx],
                 "key": key,
+                "pkey": p.get("key") or pkey(model, pi),
+                "eid": p.get("eid"),
+                "iso": p.get("iso"),
+                "cmi": cmi,
+                "c10i": c10i,
                 "vals": vals,
                 "num": num,
                 "flags": fl,
@@ -888,7 +897,7 @@ def dq_vs_gt(model, f=None) -> dict:
                 else (
                     "Timing flagged: DQ measured "
                     + ("on the same day as GT" if r["days"] == 0 else f"{r['days']} days after GT")
-                    + ". Left out of the pass rate until the delay is explained."
+                    + ". It still counts in the pass rate; its batch is on hold until the timing is explained."
                 ),
                 "unmRows": unm,
                 "bt": bt,

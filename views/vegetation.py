@@ -1,12 +1,9 @@
 """Vegetation checks: findings per enumerator, the QC report checks, and the daily review of flagged trees."""
 
-import csv
-import io
-
 import pandas as pd
 import streamlit as st
 
-from dqm import logic, review, ui
+from dqm import correction_sheet, logic, review, ui
 from dqm.page import start
 from dqm.store import ALL, filters, get_model
 
@@ -20,76 +17,16 @@ def _decision(saved: dict, t: dict):
     return (saved.get(t["key"]) or {}).get(review.check_code(t["codes"]))
 
 
-def _correction_csv() -> str:
+def _correction_xlsx() -> bytes:
+    """Clarifications sheet: only the flagged trees ticked as a genuine problem (current filters)."""
     m = get_model()
-    f = filters(m)
     saved = review.load(m["case"])
-    vz = logic.vegetation(m, f)
-    head = [
-        "Check",
-        "Enumerator",
-        "Date collected",
-        "Key",
-        "Species",
-        "Finding",
-        "Detail",
-        *[lab for _, lab in logic.TREE_COLS],
-        "Why flagged",
-    ]
-    blank = [""] * len(logic.TREE_COLS)
-    out = []
-
-    def d(t):
-        return t[6:10] + t[3:5] + t[:2] if t and len(t) == 10 else ""
-
-    for g in vz["groups"]:
-        for c in g["checks"]:
-            if c["code"] == "UNCLASS":
-                for o in c["others"]:
-                    for x in o["entries"]:
-                        out.append(
-                            (
-                                d(x["day"]),
-                                x["e"],
-                                [
-                                    'Unclassified species ("other")',
-                                    x["e"],
-                                    x["day"],
-                                    x["kFull"],
-                                    "",
-                                    o["name"],
-                                    f"{o['cat']} · {x['n']} {'tree' if x['n'] == 1 else 'trees'}",
-                                    *blank,
-                                    "",
-                                ],
-                            )
-                        )
-            else:
-                for r in c["rows"]:
-                    out.append(
-                        (
-                            d(r["date"]),
-                            r["e"],
-                            [c["name"], r["e"], r["date"], r["kFull"], "", r["finding"], r["detail"], *blank, ""],
-                        )
-                    )
-    for t in logic.trees(m, f):
+    ticked = []
+    for t in logic.trees(m, filters(m)):
         dec = _decision(saved, t)
         if dec and dec["genuine"]:
-            vals = ["" if t["vals"][c] == "—" else t["vals"][c] for c, _ in logic.TREE_COLS]
-            out.append(
-                (
-                    d(t["date"]),
-                    t["e"],
-                    ["Flagged tree", t["e"], t["date"], t["key"], t["species"], "", "", *vals, logic.tree_reasons(t)],
-                )
-            )
-    out.sort(key=lambda x: (x[0], x[1].lower()))
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(head)
-    w.writerows([r for _, _, r in out])
-    return "﻿" + buf.getvalue()
+            ticked.append(t)
+    return correction_sheet.build(m["case"], ticked)
 
 
 m = get_model()
@@ -101,9 +38,9 @@ model = start(
     "These checks look for unlikely or incomplete answers in the vegetation data: missing subplots, unnamed species, and trees whose "
     "height, stems or circumference stand out. They don't decide payment, but errors here can make plots fail the DQ comparison, so fix them before delivery.",
     download=(
-        "Download vegetation correction sheet (.csv)",
-        _correction_csv,
-        f"{case}_vegetation_correction_sheet{suffix}.csv",
+        "Download vegetation clarifications sheet (.xlsx)",
+        _correction_xlsx,
+        f"{case}_clarifications_sheet{suffix}.xlsx",
     ),
 )
 f = filters(model)
