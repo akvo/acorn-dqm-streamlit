@@ -1,8 +1,8 @@
 """The vegetation clarifications sheet (.xlsx) for the trees reviewed as a genuine problem.
 
 Same layout as the clarifications sheet used with partners: a README sheet that explains the
-columns, and a GT sheet with one row per flagged value. "Correct value" and "Type of error" are
-left blank for the partner to fill in.
+columns, and a GT sheet with one row per flagged value. "Flagged because" says why the tool flagged
+the value; "Correct Value", "Type of error" and "Explanation" are left blank for the partner.
 """
 
 import io
@@ -29,12 +29,13 @@ GT_HEAD = [
     "Current value",
     "Correct Value",
     "Type of error",
+    "Flagged because",
     "Explanation",
     "Enumerator",
     "Plot Location",
     "Date",
 ]
-GT_WIDTHS = [98.0, 23.5, 16.0, 13.4, 13.2, 12.9, 45.5, 15.2, 33.4, 10.0]
+GT_WIDTHS = [98.0, 23.5, 16.0, 13.4, 13.2, 12.9, 45.5, 40.0, 15.2, 33.4, 10.0]
 
 README_ROWS = [
     (
@@ -62,13 +63,19 @@ README_ROWS = [
         None,
     ),
     (
+        "Flagged because",
+        "Why the tool flagged this value, filled in by the tool",
+        "The age of the tree (if the year planted is known), then each reason the value stands out, with the "
+        "usual value for the species or the group it is compared with",
+        "Age: 21 years; Above 40 m; More than 4 × the median of its group (11.0 m);",
+    ),
+    (
         "Explanation",
         "Extra information about this specific measurement that can help in making clarification, in some cases to "
         "clarify why the current value makes sense and is not an error.",
-        "Contains [depending on context] for referenc purposes:\nAge of tree (in years)\n"
-        "Expected range for this type of measurement\nGroup statistics (median or mean for similar trees)\n"
-        "In addition, we explain how we get to the correct value, if applicable.",
-        "Age: 14 years; Group Median: 1; Valid Range: 1.00 - 4.00",
+        "Left blank for you to fill in, for example how you got to the correct value, or why the current value is "
+        "right",
+        "Checked with the enumerator: the tree was measured in cm, not m",
     ),
     (
         "Enumerator",
@@ -170,13 +177,13 @@ def build(case_name: str, trees: list) -> bytes:
         en = t["e"] + (f" ({t['eid']})" if t.get("eid") else "")
         date = datetime.strptime(t["iso"], "%Y-%m-%d") if t.get("iso") else t["date"]
         for key, attr, val, expl in _rows_for_tree(t):
-            rows.append([key, t["species"], attr, _num(val), None, None, expl, en, t["pkey"], date])
+            rows.append([key, t["species"], attr, _num(val), None, None, expl, None, en, t["pkey"], date])
     rows.sort(key=lambda r: (r[0], ATTRIBUTES.index(r[2])))
     for i, row in enumerate(rows, 2):
         for c, v in enumerate(row, 1):
             cell = gt.cell(i, c, v)
             cell.font = Font(name="Assistant", size=10, color="FF000000")
-        gt.cell(i, 10).number_format = "d-mmm-yy"
+        gt.cell(i, len(GT_HEAD)).number_format = "d-mmm-yy"
     for i, w in enumerate(GT_WIDTHS):
         gt.column_dimensions[chr(65 + i)].width = w
 

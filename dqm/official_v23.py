@@ -720,11 +720,13 @@ class GeometryValidator:
 
 # ---- CELL
 _REPORT_CACHE: dict = {}
+_GROUP_CACHE: dict = {}
 
 
 def clear_cache() -> None:
-    """Forget cached geometry reports (call before checking a new data load)."""
+    """Forget cached geometry reports and vegetation groups (call before checking a new data load)."""
     _REPORT_CACHE.clear()
+    _GROUP_CACHE.clear()
 
 
 def build_subplot_geometry_report(xlsx_path) -> gpd.GeoDataFrame:
@@ -1052,7 +1054,16 @@ def build_subplot_content_check(xlsx_path: str) -> pd.DataFrame:
     return out
 
 
-def build_group_measurements(xlsx_path: str) -> pd.DataFrame:
+def build_group_measurements(xlsx_path) -> pd.DataFrame:
+    """Cached per vegetation, measurement and circumference sheet within one run (the comparison
+    asks for the same groups more than once). See _build_group_measurements."""
+    key = tuple(id(xlsx_path[i]) for i in (2, 3, 4))
+    if key not in _GROUP_CACHE:
+        _GROUP_CACHE[key] = ([xlsx_path[i] for i in (2, 3, 4)], _build_group_measurements(xlsx_path))
+    return _GROUP_CACHE[key][1].copy()
+
+
+def _build_group_measurements(xlsx_path: str) -> pd.DataFrame:
     """One row per vegetation group (species group in a subplot) with:
     - n_trees: trees in the group (vegetation_type_number)
     - median_ba_tree_m2: median basal area of the MEASURED trees
