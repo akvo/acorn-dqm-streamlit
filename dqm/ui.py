@@ -116,6 +116,9 @@ details.dqm[data-empty] > summary{cursor:default}
 .st-key-trees_panel [data-testid="stVerticalBlock"]{gap:12px}
 .st-key-tr_progress{border-color:rgba(46,125,50,.25)!important;background:rgba(46,125,50,.04);padding:12px 14px!important}
 .st-key-todo [data-testid="stVerticalBlock"]{gap:16px}
+.st-key-corr_panel{border-color:rgba(49,51,63,.2)!important;border-radius:8px!important;padding:12px 16px 16px!important}
+.st-key-corr_panel [data-testid="stVerticalBlock"]{gap:12px}
+.st-key-tr_mark{gap:8px;flex-wrap:wrap}
 /* expandable rows and tooltips used by the templates */
 details.dqm > summary{list-style:none;cursor:pointer}
 details.dqm > summary::-webkit-details-marker{display:none}

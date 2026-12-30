@@ -768,14 +768,35 @@ def _ba_missing_reason(r) -> str:
     return "; ".join(f"{v} {' and '.join(x)}" for v, x in sides.items())
 
 
+def _fmt(v) -> str:
+    """A number as typed: 7 rather than 7.0."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(v)) if v.is_integer() else f"{v:g}"
+
+
 def _okc(ok, t):
     return {"t": t, **(PASS if ok else FAIL)}
 
 
-def dq_vs_gt(model, f=None) -> dict:
+def dq_vs_gt(model, f=None, base=None, corrections=None) -> dict:
+    """base: the model as collected, when `model` is the simulation with corrections; changed
+    numbers then say what they were. corrections: the corrections used (key, species, attribute,
+    current, correct), to tag the plots they touch."""
     s = summary(model, f)
+    s0 = summary(base, f) if base else None
+    was_by_gi = {r["gi"]: r for r in base["dqr"]} if base else {}
     rows = []
     for r in s["DQ"]:
+        o = was_by_gi.get(r["gi"])
+
+        def changed(field, _o=o, _r=r):
+            return _o is not None and _o[field] != _r[field]
+
+        pk = pkey(model, r["gi"]) + "/"
+        mine = [x for x in (corrections or []) if x["key"].startswith(pk)]
         match_pct = r["matched"] / r["validGT"] if r["validGT"] else 0
         res = (
             ("Timing · pass" if r["pass_"] else "Timing · fail")
@@ -808,7 +829,10 @@ def dq_vs_gt(model, f=None) -> dict:
         if r["hG"] is not None and r["hD"] is not None:
             dh = abs(r["hD"] - r["hG"])
             hok = (bool(r["hG"]) and dh / r["hG"] <= 0.15) or dh <= 1
-        height = {"t": f"{f1(r['hD'])} / {f1(r['hG'])} m", **(NEU if hok else HOLD)}
+        height = {
+            "t": f"{f1(r['hD'])} / {f1(r['hG'])} m" + (f" (GT was {f1(o['hG'])})" if changed("hG") else ""),
+            **(NEU if hok else HOLD),
+        }
         SR = r["sp"]
         gt_sp = [x for x in SR if x["gt"] > 0]
         fnd = [x for x in gt_sp if x["dq"] > 0]
@@ -883,10 +907,35 @@ def dq_vs_gt(model, f=None) -> dict:
                 "sp": _okc(c["sp"], f"{pc(r['found'], 0)} · " + ("dominant ✓" if r["domOk"] else "dominant ✗")),
                 "ba": _okc(
                     c["ba"],
-                    f"not calculated · {ba_why}" if ba_na else f"{f1(r['baD'])} / {f1(r['baG'])} · {pc(r['baDev'])}",
+                    f"not calculated · {ba_why}"
+                    if ba_na
+                    else (
+                        f"{f1(r['baD'], 2)} / {f1(r['baG'], 2)} · {pc(r['baDev'])}"
+                        + f" (GT was {f1(o['baG'], 2)} · {pc(o['baDev'])})"
+                        if changed("baG")
+                        else f"{f1(r['baD'])} / {f1(r['baG'])} · {pc(r['baDev'])}"
+                    ),
                 ),
-                "spl": _okc(c["spl"], pc(r["spPass"], 0) + (f" · {r['fail4a']} 4a ✗" if r["fail4a"] else "")),
-                "res": chip(res, PASS if res == "Pass" else FAIL if res == "Fail" else HOLD),
+                "spl": _okc(
+                    c["spl"],
+                    pc(r["spPass"], 0)
+                    + (f" · {r['fail4a']} 4a ✗" if r["fail4a"] else "")
+                    + (f" (was {pc(o['spPass'], 0)})" if changed("spPass") else ""),
+                ),
+                "res": chip(
+                    res + (f" (was {'pass' if o['pass_'] else 'fail'})" if changed("pass_") else ""),
+                    PASS if res == "Pass" else FAIL if res == "Fail" else HOLD,
+                ),
+                "corrN": f"{len(mine)} correction{'' if len(mine) == 1 else 's'}" if mine else "",
+                "corrNote": (
+                    "Corrections applied to this plot's GT data: "
+                    + " · ".join(
+                        f"{x['species']} {x['attribute']} {_fmt(x['current'])} → {_fmt(x['correct'])}" for x in mine
+                    )
+                    + "."
+                )
+                if mine
+                else "",
                 "height": height,
                 "dqK": dq_pkey(model, r["dk"]),
                 "gtK": pkey(model, r["gi"]),
@@ -950,12 +999,25 @@ def dq_vs_gt(model, f=None) -> dict:
     for i, x in enumerate(rows):
         x["num"] = i + 1
     rate = s["rate"]
+
+    def rate_t(x):
+        return "n/a" if x is None else pc(x, 0)
+
+    def was(now, then):
+        if s0 is None:
+            return ""
+        return "unchanged" if now == then else f"as collected: {then}"
+
     cards = [
         {"label": "DQ-checked plots", "value": str(len(s["DQ"]))},
-        {"label": "Pass", "value": str(s["n_pass"]), "fg": PASS["fg"]},
-        {"label": "Fail", "value": str(s["n_fail"]), "fg": FAIL["fg"]},
+        {"label": "Pass", "value": str(s["n_pass"]), "fg": PASS["fg"], "sub": was(s["n_pass"], s0 and s0["n_pass"])},
+        {"label": "Fail", "value": str(s["n_fail"]), "fg": FAIL["fg"], "sub": was(s["n_fail"], s0 and s0["n_fail"])},
         {"label": "Timing flagged", "value": str(len(s["on_hold"])), "fg": HOLD["fg"]},
-        {"label": "DQ pass rate", "value": "n/a" if rate is None else pc(rate, 0)},
+        {
+            "label": "DQ pass rate",
+            "value": rate_t(rate),
+            "sub": was(rate_t(rate), rate_t(s0["rate"]) if s0 else None),
+        },
     ]
     unm = [dict(u, kFull="uuid:" + u["k"]) for u in model["unmatchedDQ"]]
     return dict(dqRows=rows, dqCards=cards, unmDQ=unm, s=s)

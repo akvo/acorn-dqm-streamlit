@@ -3,6 +3,7 @@
   <div class="dqm-card" style="gap:4px;padding:14px 16px">
     <span style="font-size:14px">{{ m.label }}</span>
     <span style="font-size:32px;line-height:1.1;color:{{ m.fg or '#31333F' }}">{{ m.value }}</span>
+    {% if m.sub %}<span style="font-size:12px;color:rgba(49,51,63,.6)">{{ m.sub }}</span>{% endif %}
   </div>
   {% endfor %}
 </div>
@@ -52,7 +53,7 @@
       <summary style="display:grid;grid-template-columns:var(--dqcols);align-items:center">
         <span style="padding-left:12px" class="dqm-chev"><span class="chev-closed">▸</span><span class="chev-open">▾</span></span>
         <span style="padding:10px 6px;text-align:right;color:rgba(49,51,63,.6)">{{ p.num }}</span>
-        <span style="padding:10px 8px">{{ p.enums }}</span>
+        <span style="padding:10px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px">{{ p.enums }}{% if p.corrN %}<span style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:8px;background:rgba(28,131,225,.12);color:#004280">{{ p.corrN }}</span>{% endif %}</span>
         <span style="padding:10px 8px"><span style="padding:2px 6px;border-radius:4px;background:{{ p.daysSt.bg }};color:{{ p.daysSt.fg }}">{{ p.days }}</span></span>
         <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.match.bg }};color:{{ p.match.fg }}">{{ p.match.t }}</span>
         <span style="margin:4px;padding:6px;border-radius:4px;background:{{ p.tree.bg }};color:{{ p.tree.fg }}">{{ p.tree.t }}</span>
@@ -66,6 +67,7 @@
       </summary>
       <div style="padding:4px 16px 18px 52px;display:flex;flex-direction:column;gap:14px;max-width:1200px">
         {% if p.timingNote %}<span style="color:#7A5A00;font-size:14px">{{ p.timingNote }}</span>{% endif %}
+        {% if p.corrNote %}<span style="color:#004280;font-size:14px">{{ p.corrNote }}</span>{% endif %}
         <div style="display:flex;flex-direction:column;gap:6px">
           <span style="font-size:14px;font-weight:600">Unmatched subplots <span style="font-weight:400;color:rgba(49,51,63,.6)">· subplots with no counterpart in the other team, so not compared</span></span>
           {% if not p.unmRows %}<span style="font-size:13px;color:rgba(49,51,63,.6)">All valid GT subplots were matched.</span>{% else %}

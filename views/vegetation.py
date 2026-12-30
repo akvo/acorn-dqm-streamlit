@@ -1,5 +1,7 @@
 """Vegetation checks: findings per enumerator, the QC report checks, and the daily review of flagged trees."""
 
+from datetime import date
+
 import pandas as pd
 import streamlit as st
 
@@ -17,16 +19,15 @@ def _decision(saved: dict, t: dict):
     return (saved.get(t["key"]) or {}).get(review.check_code(t["codes"]))
 
 
-def _correction_xlsx() -> bytes:
-    """Clarifications sheet: only the flagged trees ticked as a genuine problem (current filters)."""
-    m = get_model()
-    saved = review.load(m["case"])
-    ticked = []
-    for t in logic.trees(m, filters(m)):
-        dec = _decision(saved, t)
-        if dec and dec["genuine"]:
-            ticked.append(t)
-    return correction_sheet.build(m["case"], ticked)
+def _save(case: str, items: list) -> None:
+    """Save the decisions for these (tree, ticked) pairs: ticked = genuine problem, else checked, fine."""
+    review.save(
+        case,
+        [
+            {"item_key": t["key"], "check_code": review.check_code(t["codes"]), "genuine": bool(tk), "values": t["num"]}
+            for t, tk in items
+        ],
+    )
 
 
 m = get_model()
@@ -37,11 +38,6 @@ model = start(
     "Vegetation checks",
     "These checks look for unlikely or incomplete answers in the vegetation data: missing subplots, unnamed species, and trees whose "
     "height, stems or circumference stand out. They don't decide payment, but errors here can make plots fail the DQ comparison, so fix them before delivery.",
-    download=(
-        "Download vegetation clarifications sheet (.xlsx)",
-        _correction_xlsx,
-        f"{case}_clarifications_sheet{suffix}.xlsx",
-    ),
 )
 f = filters(model)
 ui.html("veg_top.html", **logic.vegetation(model, f))
@@ -59,6 +55,7 @@ with st.container(key="trees_panel", border=True):
         f'<span class="dqm-count" style="background:rgba(255,43,43,.1);color:#B3261E">{len(all_trees)} trees</span></div>'
     )
     ui.html("trees_intro.html")
+    prog_slot = st.container(key="tr_progress", border=True)  # filled below, once the ticks are known
     c1, c2, c3 = st.columns(3)
     with c1:
         rv = st.selectbox("Review", REVIEW_OPTS, key="tr_rv")
@@ -83,7 +80,6 @@ with st.container(key="trees_panel", border=True):
     lim = st.session_state.get(lim_key, PAGE)
     shown = rows[:lim]
     ui.html("trees_legend.html", shown=f"Showing {len(shown)} of {len(rows)} trees")
-    prog_slot = st.container(key="tr_progress", border=True)  # filled below, once the ticks are known
 
     # table: one row per tree; the tick box is the only editable column
     cols = [c for c, _ in logic.TREE_COLS]
@@ -190,7 +186,7 @@ with st.container(key="trees_panel", border=True):
     n_gen = sum(1 for t in all_trees if t["dec"] and t["dec"]["genuine"])
     n_tick = sum(1 for _, tk in pending if tk)
     with prog_slot:
-        pc_, bc_ = st.columns([3, 1.6], vertical_alignment="center")
+        pc_, bc_ = st.columns([2.2, 2.8], vertical_alignment="center")
         with pc_:
             ui.html(
                 "trees_progress.html",
@@ -201,20 +197,35 @@ with st.container(key="trees_panel", border=True):
                 + (f", as {review.reviewer()}." if review.reviewer() != "unknown" else "."),
             )
         with bc_:
-            if pending:
-                st.html("<span></span>")
-                with st.container(key="tr_mark"):
-                    if st.button(f"Mark the {len(pending)} trees shown as checked", type="primary", key="tr_mark_btn"):
-                        review.save(
-                            model["case"],
-                            [
-                                {
-                                    "item_key": t["key"],
-                                    "check_code": review.check_code(t["codes"]),
-                                    "genuine": tk,
-                                    "values": t["num"],
-                                }
-                                for t, tk in pending
-                            ],
-                        )
+            today = date.today().isoformat()
+            if rv == "Not yet reviewed" and pending:
+                ticked = [t for t, tk in pending if tk]
+                with st.container(key="tr_mark", horizontal=True, horizontal_alignment="right"):
+                    if st.button(f"Mark the {len(pending)} trees shown as checked", key="tr_mark_btn"):
+                        _save(model["case"], pending)
                         st.rerun()
+                    st.download_button(
+                        f"Save review and download the {len(ticked)} ticked {'tree' if len(ticked) == 1 else 'trees'}"
+                        if ticked
+                        else "Tick trees to download them",
+                        data=correction_sheet.build(model["case"], ticked) if ticked else b"",
+                        file_name=f"{case}_clarifications_{today}{suffix}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        type="primary",
+                        disabled=not ticked,
+                        on_click=_save,
+                        args=(model["case"], pending),
+                        key="tr_save_dl",
+                    )
+            elif rv == "Reviewed: genuine problem":
+                gen = [t for t in all_trees if t["dec"] and t["dec"]["genuine"]]
+                with st.container(key="tr_mark", horizontal=True, horizontal_alignment="right"):
+                    st.download_button(
+                        f"Download all {len(gen)} genuine problems (.xlsx)",
+                        data=correction_sheet.build(model["case"], gen) if gen else b"",
+                        file_name=f"{case}_all_genuine_problems_{today}{suffix}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        type="primary",
+                        disabled=not gen,
+                        key="tr_all_dl",
+                    )
